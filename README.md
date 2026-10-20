@@ -11,6 +11,7 @@ Public documentation for the Pentagon Identity API.
   and the encrypted cross-device sync relay
 
 - **[White-label SSO integration guide](white-label-sso/README.md)** — passwordless email login for game titles: flows, response contract, new-brand request template, logo spec
+- **[NFC card direct-order onramp: the email flow](nfc-card-onramp/README.md)** — email-first vs pay-first patterns, every email with its trigger and landing, buy-page duties, brand provisioning checklist
 
 - Authentication methods (email, wallet, magic link, SSO)
 - Full endpoint reference
