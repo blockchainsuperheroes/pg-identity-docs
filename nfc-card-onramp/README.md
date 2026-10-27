@@ -49,7 +49,10 @@ form with `?access_token=`). That endpoint exists for Gunnies (`gunnies-activate
 ## 3. Identity-side provisioning for the new brand `nfc_card` (what I build once you confirm the details)
 - PentagonEmailConfig rows: `verify_email`, `verify_email_with_creds` → callback `<origin>/validate-email`, subject
   "Confirm your email to order your NFC card"; `auto_login` → callback `<origin>/auto-login`, subject "Your sign-in link,
-  your NFC card order is waiting"; `reset_password` → `<origin>/confirm-password`.
+  your NFC card order is waiting"; `reset_password` → `<origin>/confirm-password`; and the six referral variants
+  (`verify_email_with_creds_ref`, `verify_email_with_creds_ref_code`, `verify_email_ref`, `verify_email_ref_code`,
+  `auto_login_ref`, `auto_login_ref_fr`) copied from those, so a buyer arriving from a friend's invite link still gets
+  the email (without the row, identity sends nothing).
 - Templates (home2 system or your brand kit): `verify-nfc.html`, `magic-link-nfc.html`; brand select in gmail_email.py;
   From display name per brand; starter-name greeting rule; username + PNS line as in the other signup emails.
 - BRAND_CONFIG entry (brand_name, site, cross_sell — mandatory), CORS origin, captcha-less-by-default + rate limits if

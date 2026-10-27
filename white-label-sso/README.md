@@ -161,6 +161,12 @@ For transparency — after your request, the identity side sets up:
    `verify_email` / `verify_email_with_creds` (callback = the `whitelabel-verify` landing, which
    then 302s to your return URL). The `auto_login` row's URL is also where verify redirects land —
    one URL drives both.
+   **Plus the six referral variants**, copied from those base rows: `verify_email_with_creds_ref`,
+   `verify_email_with_creds_ref_code`, `verify_email_ref`, `verify_email_ref_code`, `auto_login_ref`,
+   `auto_login_ref_fr`. Identity switches to these types whenever a sign-up carries
+   `referral_username` (a friend's invite link, an NFC tap). A missing row means **no email is sent**
+   while the signup response still says `verify_email_sent` — found and fixed for all brands on
+   2026-10-27, so new brands must get all nine rows from day one.
 2. **Two HTML templates**: `magic-link-<brand>.html` and `verify-<brand>.html` (from your logo +
    copy), plus the brand's plain-text identity (display name, site, cross-sell footer — all three
    fields are mandatory in the brand config).
