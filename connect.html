@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect to Pentagon</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --surface2: #1a1a26; --border: #2a2a3a;
+    --text: #e0e0e8; --text-dim: #8888a0; --accent: #7c5cff; --green: #3ddc84;
+    --red: #ff4c6a; --yellow: #ffc857; --pink: #ff5fb8; --code-bg: #0d0d15;
+  }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .nav { position: sticky; top: 0; background: rgba(10,10,15,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; z-index: 10; }
+  .nav b { color: var(--text); margin-right: 8px; }
+  .nav a { color: var(--text-dim); }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 32px; margin-bottom: 8px; }
+  h2 { font-size: 23px; margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  p, li { color: var(--text); font-size: 15px; } p { margin-bottom: 10px; }
+  ul, ol { margin: 6px 0 12px 22px; } li { margin-bottom: 5px; }
+  .dim { color: var(--text-dim); }
+  code { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 13px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; color: #c9c2ff; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; margin: 10px 0 14px; }
+  pre code { border: 0; padding: 0; background: none; color: #d6d6e4; }
+  .box { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .rule { border-left: 4px solid var(--green); }
+  .warn { border-left: 4px solid var(--yellow); }
+  .bad { border-left: 4px solid var(--red); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 12px 0 18px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: rgba(61,220,132,.15); color: var(--green); }
+  .tag.y { background: rgba(255,200,87,.15); color: var(--yellow); }
+  @media (max-width: 600px) { h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <b>⬠ Connect to Pentagon</b>
+  <a href="#rules">The rules</a>
+  <a href="#setup">Setup</a>
+  <a href="#wallet">Wallet connect</a>
+  <a href="#signup">One-click sign-up</a>
+  <a href="#welcome">Welcome messages</a>
+  <a href="#referrals">Share &amp; referrals</a>
+  <a href="#server">Your server</a>
+  <a href="#solved">Mistakes we already fixed</a>
+  <a href="#register">Registering a site</a>
+  <a href="#hexagon">hexagon.city</a>
+  <a href="index.html">API reference</a>
+</nav>
+<div class="container">
+
+<h1>Connect to Pentagon</h1>
+<p class="dim">The one guide for any site or game that signs people in, connects their wallet, signs up new players or
+shares referral links. If you are another team or agent session, this page is the brief: follow it and you will not
+repeat the problems below. Last updated 2026-11-29.</p>
+
+<div class="box rule">
+  <strong>Where things live</strong>
+  <ul>
+    <li>The sign-in pill (component, standard, integration notes):
+      <a href="https://github.com/blockchainsuperheroes/pentagon-login-widget-pill">github.com/blockchainsuperheroes/pentagon-login-widget-pill</a>
+      (<a href="https://github.com/blockchainsuperheroes/pentagon-login-widget-pill/blob/main/PENTAGON-LOGIN-STANDARD.md">PENTAGON-LOGIN-STANDARD.md</a>,
+      <a href="https://github.com/blockchainsuperheroes/pentagon-login-widget-pill/blob/main/AGENTS.md">AGENTS.md</a>).</li>
+    <li>Every pill state, live: <a href="https://pentagon.games/connector/">pentagon.games/connector/</a>.</li>
+    <li>Endpoints, fields and data model: <a href="index.html">the API reference</a> on this site.</li>
+  </ul>
+  If any of those disagrees with this page, this page wins and the other one is out of date. Tell the identity session.
+</div>
+
+<!-- ================================================================== -->
+<h2 id="rules">1. The rules</h2>
+<ol>
+  <li><strong>One pill, one connect.</strong> The pill is the only sign-in and the only wallet connect on the page.
+    No second "Connect wallet" button, no RainbowKit/wagmi modal of your own, no "paste your wallet address" box,
+    no "use the wallet in this browser" button. If you must keep a wallet library, attach it to the pill
+    (<code>PCConnector.attach(null, null, { connect })</code>) so the pill's button opens it.</li>
+  <li><strong>Our wallet first, the others inside our menu.</strong> The pill's menu lists the PGAI wallet first, then every
+    other wallet installed in the browser (Rabby, MetaMask, any EIP-6963 wallet). The person picks one; after that the
+    pill remembers it. Never send people to another wallet's own picker.</li>
+  <li><strong>Connect = sign in.</strong> After a wallet connects, the pill asks for one free signature. If a Pentagon account
+    owns that wallet (its PGAI wallet, or its linked outside wallet), the person is signed in. Nothing else to click.</li>
+  <li><strong>No wallet needed.</strong> Email and Telegram sign up or sign in with one step each and come back to the
+    same page. A wallet is optional.</li>
+  <li><strong>Key on the account number.</strong> Always use <code>result.id</code> from <code>GET /user/info</code>.
+    Never compare usernames, PNS names or emails: one person can log in with several of them
+    (<code>nftprof</code> and <code>nftprof1</code> are the same account).</li>
+  <li><strong>Never write or delete <code>pg_token</code>.</strong> Read it. Only the pill signs people out.</li>
+</ol>
+
+<!-- ================================================================== -->
+<h2 id="setup">2. Setup</h2>
+<pre><code>&lt;div data-pc-connector&gt;&lt;/div&gt;
+&lt;script src="https://pentagon.games/connector/pc-connector-1.1.13.js"
+        integrity="sha384-JuW868RD1hEDfI/96101alKgtf5eJrB/EtyyL+q3geosR6FLohaKuuNewtG7jM4a"
+        crossorigin="anonymous"
+        data-client-id="YOUR_CLIENT_ID"
+        data-mode="one-button"&gt;&lt;/script&gt;</code></pre>
+<ul>
+  <li><strong>Put <code>data-client-id</code> and <code>data-mode</code> on the <code>&lt;script&gt;</code> tag.</strong>
+    gunnies.io once put <code>data-mode</code> on the div and the button did nothing on phones.</li>
+  <li>Pin a numbered version with its hash on any page that moves value. Check
+    <a href="https://pentagon.games/connector/">pentagon.games/connector/</a> for the newest; update both the file name and the hash together.</li>
+  <li>The pill loads <code>pg-signin.js</code> for you whenever <code>data-client-id</code> is set (off pentagon.games). You do not add it yourself.</li>
+  <li>On pentagon.games itself, leave out <code>data-client-id</code>.</li>
+  <li>Inside a Telegram Mini App, hide the pill: Telegram already signed the player in (send the raw <code>initData</code> to <code>POST /user/telegram/signup</code>).</li>
+</ul>
+
+<h3>The calls you use</h3>
+<table>
+  <tr><th>Call</th><th>What it does</th></tr>
+  <tr><td><code>PCConnector.login()</code></td><td>What the pill's button does. Use it for your own "Log in" prompts (never <code>signIn()</code>, which skips the wallet). Returns a promise: <code>{ok:true, method, already}</code> or <code>{ok:false, reason}</code> with reason <code>cancelled | wallet-only | login-disabled | wallet-ambiguous | wallet-locked | popup-blocked | closed | failed</code>.</td></tr>
+  <tr><td><code>PCConnector.state()</code></td><td><code>{account, chainId, pcGas, ethPc, eth, points, recommendation}</code>. <code>account</code> is the connected wallet address, or null.</td></tr>
+  <tr><td><code>PCConnector.onChange(fn)</code></td><td>Called on every change, including the silent reconnect on page load (no wallet prompt).</td></tr>
+  <tr><td><code>window.addEventListener('pg:auth', e =&gt; …)</code></td><td>Fires on every sign-in route (wallet, popup, email link, Telegram return) and on sign-out. <code>e.detail</code> = <code>{ok, via, token}</code> or <code>{ok:false, signedOut:true}</code>.</td></tr>
+  <tr><td><code>localStorage.pg_token</code></td><td>The login token, read-only. Send it to your server as <code>Authorization: Bearer</code>.</td></tr>
+  <tr><td><code>PCConnector.signOut()</code></td><td>The only sign-out. Your own account menu calls this.</td></tr>
+  <tr><td><code>PCConnector.topUp()</code></td><td>Opens the Points top-up.</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="wallet">3. Wallet connect: PGAI or the person's own wallet</h2>
+<div class="diagram">
+<svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="a1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8888a0"/></marker></defs>
+  <g fill="#12121a" stroke="#2a2a3a">
+    <rect x="20" y="20" width="200" height="54" rx="8"/>
+    <rect x="300" y="20" width="270" height="110" rx="8" stroke="#7c5cff"/>
+    <rect x="650" y="20" width="230" height="54" rx="8"/>
+    <rect x="300" y="170" width="270" height="54" rx="8"/>
+    <rect x="300" y="264" width="270" height="62" rx="8"/>
+    <rect x="20" y="340" width="250" height="62" rx="8" stroke="#3ddc84"/>
+    <rect x="620" y="340" width="260" height="62" rx="8" stroke="#ffc857"/>
+  </g>
+  <g fill="#e0e0e8">
+    <text x="120" y="44" text-anchor="middle" font-weight="600">Visitor presses the pill</text>
+    <text x="120" y="62" text-anchor="middle" fill="#8888a0">"Login / Connect"</text>
+    <text x="435" y="42" text-anchor="middle" font-weight="600">Pill menu (ours)</text>
+    <text x="435" y="64" text-anchor="middle" fill="#3ddc84">1. PGAI Wallet</text>
+    <text x="435" y="82" text-anchor="middle">2. Rabby / MetaMask / any installed wallet</text>
+    <text x="435" y="100" text-anchor="middle" fill="#8888a0">3. Email · Telegram · Log in with Pentagon</text>
+    <text x="435" y="118" text-anchor="middle" fill="#8888a0">(remembered next time)</text>
+    <text x="765" y="44" text-anchor="middle" font-weight="600">No wallet installed</text>
+    <text x="765" y="62" text-anchor="middle" fill="#8888a0">email / Telegram (section 4)</text>
+    <text x="435" y="194" text-anchor="middle" font-weight="600">Wallet connects</text>
+    <text x="435" y="212" text-anchor="middle" fill="#8888a0">state().account = its address</text>
+    <text x="435" y="288" text-anchor="middle" font-weight="600">One free signature</text>
+    <text x="435" y="306" text-anchor="middle" fill="#8888a0">"Logging into Pentagon Games,&lt;seconds&gt;"</text>
+    <text x="435" y="322" text-anchor="middle" fill="#8888a0">identity checks PGAI + linked wallet</text>
+    <text x="145" y="364" text-anchor="middle" font-weight="600" fill="#3ddc84">An account owns it</text>
+    <text x="145" y="382" text-anchor="middle">signed in, pg:auth fires,</text>
+    <text x="145" y="398" text-anchor="middle">Points shown</text>
+    <text x="750" y="364" text-anchor="middle" font-weight="600" fill="#ffc857">No account owns it</text>
+    <text x="750" y="382" text-anchor="middle">stays connected (wallet only);</text>
+    <text x="750" y="398" text-anchor="middle">pill offers email / Telegram / log in</text>
+  </g>
+  <g stroke="#8888a0" stroke-width="1.6" fill="none" marker-end="url(#a1)">
+    <line x1="220" y1="47" x2="298" y2="47"/>
+    <line x1="570" y1="47" x2="648" y2="47"/>
+    <line x1="435" y1="130" x2="435" y2="168"/>
+    <line x1="435" y1="224" x2="435" y2="262"/>
+    <line x1="340" y1="326" x2="200" y2="338"/>
+    <line x1="530" y1="326" x2="680" y2="338"/>
+  </g>
+</svg>
+</div>
+<h3>Two kinds of wallet, one flow</h3>
+<table>
+  <tr><th></th><th>PGAI wallet</th><th>The person's own wallet (Rabby, MetaMask…)</th></tr>
+  <tr><td>What it is</td><td>Our self-custody wallet (browser plugin, Telegram, in-game). A normal address the person holds the keys to.</td><td>Any outside wallet.</td></tr>
+  <tr><td>On the account</td><td><code>result.penai_address</code></td><td><code>result.mm_address</code>, only when <code>result.metamask_bind</code> is true. One per account, permanent; changing it needs a support ticket.</td></tr>
+  <tr><td>Signs in by signature</td><td>Yes, always (same rank as a password).</td><td>Yes, unless the owner turned "Log in with this wallet" off. It can play and spend but not change email or password.</td></tr>
+  <tr><td>Chains</td><td>Pentagon Chain 3344 only. Never send it to an Ethereum payment.</td><td>Any. Ethereum payments (ETH, USDC, Ethereum $PC) come from here.</td></tr>
+</table>
+<div class="box warn">
+  <strong>The Points account is neither.</strong> <code>aa_wallet_address</code> (from <code>/user/walletinfo</code>) is a smart account
+  we run for the person's Points. It can never be connected, never signs, and must never be shown as "your wallet".
+</div>
+<h3>Reading the wallet without asking twice</h3>
+<pre><code>function refresh() {
+  const s = PCConnector.state();
+  if (s.account) showHoldingsFor(s.account);   // e.g. which original land this address holds
+}
+PCConnector.onChange(refresh);
+refresh();</code></pre>
+<ul>
+  <li>A connected address is not proof of ownership. It is fine for <em>showing</em> what an address holds. Anything you
+    <em>grant</em> needs a signature or a signed-in account.</li>
+  <li>If the person is signed in, your server can also look at their linked wallet (<code>mm_address</code> when
+    <code>metamask_bind</code> is true) and PGAI wallet (<code>penai_address</code>), so you can show what they hold
+    there without asking them to connect it.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="signup">4. One-click sign-up: email or Telegram, back to the same page</h2>
+<p>A new visitor needs no wallet and no password. Since pill 1.1.12 the pill's signed-out menu has an email field and a
+"Continue with Telegram" button, so a page with the pill needs nothing more. If you want the field and button on the
+page itself as well, call the same two functions from <code>pg-signin.js</code> (the pill already loaded it):</p>
+<pre><code>// Email field: always show "Check your email", whether the account is new or existing.
+const r = await PGSignIn.emailStart(email, { clientId: 'YOUR_CLIENT_ID' });
+// r = {ok:true, expiresIn} | {ok:false, reason: captcha_required | bad_return_to | email_not_allowed | network | failed}
+// captcha_required: GET https://api.account.pentagon.games/user/captcha/generate -> {captcha_id, image (base64 PNG)}
+//                   then emailStart(email, {clientId, captchaId, captchaAnswer})
+
+// Telegram button: must run inside the click handler.
+PGSignIn.telegram({ clientId: 'YOUR_CLIENT_ID' });
+// resolves {ok:true, ssoToken} when the sign-in lands (any tab), {ok:false, reason:'unsupported'}, or 'timeout' after 10 min.</code></pre>
+<div class="diagram">
+<svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8888a0"/></marker></defs>
+  <text x="20" y="26" fill="#ff5fb8" font-weight="700">Email</text>
+  <text x="20" y="186" fill="#7c5cff" font-weight="700">Telegram</text>
+  <g fill="#12121a" stroke="#2a2a3a">
+    <rect x="20" y="40" width="190" height="62" rx="8"/>
+    <rect x="240" y="40" width="200" height="62" rx="8"/>
+    <rect x="470" y="40" width="190" height="62" rx="8"/>
+    <rect x="690" y="40" width="190" height="62" rx="8" stroke="#3ddc84"/>
+    <rect x="20" y="200" width="190" height="62" rx="8"/>
+    <rect x="240" y="200" width="200" height="62" rx="8"/>
+    <rect x="470" y="200" width="190" height="62" rx="8"/>
+    <rect x="690" y="200" width="190" height="62" rx="8" stroke="#3ddc84"/>
+  </g>
+  <g fill="#e0e0e8" text-anchor="middle">
+    <text x="115" y="66" font-weight="600">Types email</text>
+    <text x="115" y="84" fill="#8888a0">emailStart()</text>
+    <text x="340" y="66" font-weight="600">One email arrives</text>
+    <text x="340" y="84" fill="#8888a0">new: confirm · existing: enter</text>
+    <text x="565" y="66" font-weight="600">Clicks the link</text>
+    <text x="565" y="84" fill="#8888a0">same page #pg_email=…</text>
+    <text x="785" y="66" font-weight="600" fill="#3ddc84">Signed in on the page</text>
+    <text x="785" y="84" fill="#8888a0">account made on click</text>
+    <text x="115" y="226" font-weight="600">Presses Telegram</text>
+    <text x="115" y="244" fill="#8888a0">telegram()</text>
+    <text x="340" y="226" font-weight="600">@PentaPetsBot wallet</text>
+    <text x="340" y="244" fill="#8888a0">signs in or creates account</text>
+    <text x="565" y="226" font-weight="600">"Back to the site"</text>
+    <text x="565" y="244" fill="#8888a0">same page #pg_code=…</text>
+    <text x="785" y="226" font-weight="600" fill="#3ddc84">Signed in on the page</text>
+    <text x="785" y="244" fill="#8888a0">+ bot DM "You signed in"</text>
+  </g>
+  <g stroke="#8888a0" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+    <line x1="210" y1="71" x2="238" y2="71"/><line x1="440" y1="71" x2="468" y2="71"/><line x1="660" y1="71" x2="688" y2="71"/>
+    <line x1="210" y1="231" x2="238" y2="231"/><line x1="440" y1="231" x2="468" y2="231"/><line x1="660" y1="231" x2="688" y2="231"/>
+  </g>
+  <text x="20" y="300" fill="#8888a0">On your own sites (first-party) both give the full login, which can spend Points. Elsewhere they give a site token (read-only).</text>
+  <text x="20" y="320" fill="#8888a0">pg-signin.js reads the #fragment on load, removes it from the address bar, signs the person in and fires pg:auth.</text>
+</svg>
+</div>
+<h3>What makes the return work</h3>
+<ul>
+  <li>The link comes back to the <strong>exact page</strong> the person started on (address, path and query).
+    That page must load the pill with the same <code>data-client-id</code>.</li>
+  <li><strong>Same host.</strong> <code>example.com</code> and <code>www.example.com</code> are separate browser storage.
+    The one-time key lives on the host where they started.</li>
+  <li><strong>Keep the <code>#fragment</code> across redirects.</strong> A www/apex redirect that drops it loses the sign-in.</li>
+  <li>Opened on another device, the email link shows one "Sign in on this device?" tap. That is deliberate; the
+    starting tab is never signed in remotely (it would let someone who typed your email take your session).</li>
+  <li>Showing "you are verified for the whitelist" after the return: listen to <code>pg:auth</code>, send the token to
+    your server, check <code>result.verified</code> there.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="welcome">5. Welcome messages</h2>
+<table>
+  <tr><th>Route</th><th>What the person receives today</th></tr>
+  <tr><td>Email, new account</td><td>"Confirm your email to continue on {site_name}" — the confirm link itself. The account is made when they click.</td></tr>
+  <tr><td>Email, existing account</td><td>"You're already with us: click to enter {site_name}" — signs them in.</td></tr>
+  <tr><td>Telegram (from a website)</td><td>A @PentaPetsBot message: "✅ You signed in to <em>site</em> just now (HH:MM UTC). Wasn't you? Tap below and tell us." with a "🚩 Wasn't me" button. At most once per site per 10 minutes.</td></tr>
+  <tr><td>Telegram (inside the Mini App)</td><td>Nothing extra; they are already in Telegram.</td></tr>
+</table>
+<div class="box warn">
+  <strong>Branding.</strong> The email's look and sender come from the account's <em>brand</em> (<code>user_from</code>), not the
+  client id. Today every site gets the Pentagon template. A site-branded email needs the email team to add templates
+  for a new brand, and the page to pass <code>userFrom</code> to <code>emailStart</code> (the pill cannot yet).
+  The brand also becomes the new account's brand, so it is a product decision. There is no separate "welcome" email
+  after an account is created.
+</div>
+
+<!-- ================================================================== -->
+<h2 id="referrals">6. Sharing the page and referrals</h2>
+<p>Once someone is signed in, your page can give them a link to <strong>this</strong> page that credits them for anyone
+who signs up from it.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="a3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8888a0"/></marker></defs>
+  <g fill="#12121a" stroke="#2a2a3a">
+    <rect x="20" y="30" width="200" height="70" rx="8"/>
+    <rect x="250" y="30" width="200" height="70" rx="8"/>
+    <rect x="480" y="30" width="190" height="70" rx="8"/>
+    <rect x="700" y="30" width="180" height="70" rx="8" stroke="#3ddc84"/>
+  </g>
+  <g fill="#e0e0e8" text-anchor="middle">
+    <text x="120" y="56" font-weight="600">Member signed in</text>
+    <text x="120" y="74" fill="#8888a0">GET /user/referrals/me</text>
+    <text x="120" y="90" fill="#8888a0">→ code (Bronze+), username</text>
+    <text x="350" y="56" font-weight="600">Page builds the link</text>
+    <text x="350" y="74" fill="#8888a0">this-page?ref=&lt;CODE&gt;</text>
+    <text x="350" y="90" fill="#8888a0">or ?ref=u_&lt;username&gt;</text>
+    <text x="575" y="56" font-weight="600">Friend opens it</text>
+    <text x="575" y="74" fill="#8888a0">pill stores the ref</text>
+    <text x="575" y="90" fill="#8888a0">for 30 days</text>
+    <text x="790" y="56" font-weight="600" fill="#3ddc84">Friend signs up</text>
+    <text x="790" y="74" fill="#8888a0">referrer recorded,</text>
+    <text x="790" y="90" fill="#8888a0">first touch, permanent</text>
+  </g>
+  <g stroke="#8888a0" stroke-width="1.6" fill="none" marker-end="url(#a3)">
+    <line x1="220" y1="65" x2="248" y2="65"/><line x1="450" y1="65" x2="478" y2="65"/><line x1="670" y1="65" x2="698" y2="65"/>
+  </g>
+  <text x="20" y="140" fill="#e0e0e8">Counts on: email sign-up (emailStart), the sign-in popup, the pill's create-account link.</text>
+  <text x="20" y="162" fill="#ffc857">Not carried: "Continue with Telegram" from a website (the Telegram start link is used for the sign-in itself).</text>
+  <text x="20" y="184" fill="#8888a0">Private-code links (Bronze Key and up) earn the referral share on the friend's top-ups and use one invite slot.</text>
+  <text x="20" y="206" fill="#8888a0">Username links record who invited them, but earn nothing and use no slot.</text>
+  <text x="20" y="228" fill="#8888a0">Never a join bonus: rewards come only from the friend's real top-ups.</text>
+</svg>
+</div>
+<pre><code>// Server side (or browser on a first-party site), with the member's pg_token:
+GET https://api.account.pentagon.games/user/referrals/me
+// → { code: "XQ243G2Q" | null, code_reason: "not_eligible" | absent,
+//     links: { join, signup, tg_code, tg_username }, private_invites: {limit, used, left}, rate_bps, ... }
+// Calling it mints the member's code if they qualify, so call it for the member who is sharing,
+// not for every visitor.
+
+// info = GET /user/info result (same token). The code earns; the username only records.
+const ref = me.code ? me.code : 'u_' + info.username;
+const share = location.origin + location.pathname + '?ref=' + encodeURIComponent(ref);</code></pre>
+<ul>
+  <li>The pill (through <code>pg-signin.js</code>) picks up <code>?ref=</code> on any page that loads it, keeps it 30 days,
+    and sends it with the sign-up. You do nothing else. A page can also call <code>PGSignIn.setReferral(code)</code>.</li>
+  <li>Never put the word "ref" in a code's Telegram link: Telegram links are <code>t.me/PentaPetsBot/pal?startapp=&lt;CODE&gt;</code>
+    and <code>?startapp=u_&lt;username&gt;</code> (both in <code>links</code>). Web links may use <code>?ref=</code>.</li>
+  <li>A referral is written once, when the account is created. Signing in to an existing account changes nothing.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="server">7. Your server</h2>
+<ul>
+  <li>Verify every token with <code>GET https://api.account.pentagon.games/user/info</code> (Bearer). The answer is
+    <code>{"status":true,"result":{…}}</code>. Key on <code>result.id</code>.</li>
+  <li>Useful fields: <code>id</code>, <code>username</code>, <code>email</code>, <code>verified</code> (email confirmed),
+    <code>penai_address</code>, <code>mm_address</code> + <code>metamask_bind</code>, <code>mm_login_enabled</code>.</li>
+  <li>Points balance: <code>GET /user/walletinfo</code> → <code>result.npc_points</code> (show with the pink Points mark;
+    never show a Points-to-$PC rate). Don't re-read it straight after a purchase and treat it as final.</li>
+  <li>VIP rank: ask pg-vip-api (<code>vip_rank</code> / tier endpoints), not <code>/user/info.vip_tier</code>, which counts
+    Discord roles only.</li>
+  <li>Lists written as names (early access, allowlists): turn each name into an account number once, when you set the
+    list up, with <code>POST /user/app/resolve_names</code> (server key, scope <code>resolve-names</code>, IP-locked).
+    Never compare names at sign-in.</li>
+  <li>Identity's house style: <code>HTTP 200</code> with <code>{"status": false, …}</code> is a refusal. Always branch on
+    <code>body.status</code>, never on <code>res.ok</code>.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="solved">8. Mistakes we already fixed (do not repeat them)</h2>
+<table>
+  <tr><th>Mistake</th><th>What it did</th><th>Do this instead</th></tr>
+  <tr><td>A second wallet connect next to the pill (gunnies.io, then hexagon.city)</td><td>Two pickers, people connected twice, the page and pill disagreed</td><td>Pill only; read <code>state().account</code></td></tr>
+  <tr><td>A "paste your wallet address" box</td><td>Extra step, typos, no link to the account</td><td>Connect through the pill; it fills the address</td></tr>
+  <tr><td><code>data-mode</code> on the div, not the script</td><td>Button did nothing on phones</td><td>Both attributes on <code>&lt;script&gt;</code></td></tr>
+  <tr><td>Deleting <code>pg_token</code> when your own API says 401</td><td>Signed people out of every Pentagon site</td><td>Show "couldn't open your account"; only the pill signs out</td></tr>
+  <tr><td><code>PCConnector.signIn()</code> for in-page prompts</td><td>PGAI users sent to the password popup</td><td><code>PCConnector.login()</code></td></tr>
+  <tr><td>Comparing usernames for access</td><td><code>nftprof1</code> allowed, <code>nftprof</code> refused</td><td>Compare <code>result.id</code></td></tr>
+  <tr><td>Calling the PGAI wallet a smart wallet</td><td>Wrong delivery address planned</td><td>PGAI is a normal address; only the Points account is a smart account</td></tr>
+  <tr><td>Sending to <code>aa_wallet_address</code> as "the wallet"</td><td>Value stuck in the Points account</td><td>PGAI wallet (<code>penai_address</code>) for anything the person should hold</td></tr>
+  <tr><td>A www/apex redirect that drops <code>#…</code></td><td>Email or Telegram return lost</td><td>Keep the fragment, or don't redirect</td></tr>
+  <tr><td>Registering only the sign-in row, not CORS (or the reverse)</td><td>"isn't set up to sign in" or a browser CORS error</td><td>Both, for every exact origin (section 9)</td></tr>
+  <tr><td>Unpinned pill script on a payment page</td><td>Code could change under you</td><td>Numbered file + <code>integrity</code> hash</td></tr>
+  <tr><td>Showing the pill inside Telegram</td><td>Second sign-in inside a signed-in app</td><td>Hide it; use <code>initData</code></td></tr>
+  <tr><td>Any site: a Points-to-$PC rate in copy</td><td>Points are not convertible</td><td>Never state a rate</td></tr>
+</table>
+<p class="dim">Fixed on our side, so you don't need to work around them: a site with several addresses (e.g. hexagon.city and
+www.hexagon.city) got a weaker Telegram sign-in on all but one address (fixed 28 Nov, identity <code>1c4c86d</code>);
+a PGAI wallet could be told "isn't linked" when the PGAI plugin had just signed itself in in the same second
+(fixed 29 Nov, pg-signin <code>9d09428</code>).</p>
+
+<!-- ================================================================== -->
+<h2 id="register">9. Registering a new site</h2>
+<p>Ask the identity session. For each <strong>exact</strong> origin (scheme + host; <code>www</code> and every subdomain count separately):</p>
+<ol>
+  <li>A sign-in row for your client id and that origin (lets the pill and popup sign people in there).</li>
+  <li>The origin on identity's CORS list (lets the browser call the API at all).</li>
+  <li>To spend Points from that site: the domain on the first-party list (wallet sign-in, email sign-in, the pill). Pentagon's own sites only.</li>
+</ol>
+<p>Game sites get the first two without waiting for approval. Everything else is nftprof's call.</p>
+
+<!-- ================================================================== -->
+<h2 id="hexagon">10. hexagon.city (Cryptoverse launch)</h2>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Client id</td><td><code>pg-clashfront</code> (also map.etherfantasy.com, cf.etherfantasy.com)</td></tr>
+  <tr><td>Registered origins</td><td><code>https://hexagon.city</code>, <code>https://www.hexagon.city</code>, <code>https://map.etherfantasy.com</code></td></tr>
+  <tr><td>First-party (can spend Points)</td><td>Yes, since 25 Nov (wallet) / 28 Nov (identity)</td></tr>
+  <tr><td>Pill</td><td>1.1.13, one-button, the snippet in section 2</td></tr>
+  <tr><td>Lock page wallet</td><td>No paste box, no second connect. On <code>onChange</code>, read <code>state().account</code> and show which original land it holds.</td></tr>
+  <tr><td>Waitlist</td><td>Email field + Telegram button via <code>PGSignIn.emailStart</code> / <code>PGSignIn.telegram</code>; on <code>pg:auth</code> the server checks <code>result.verified</code> and shows "you are on the whitelist".</td></tr>
+  <tr><td>Early-access check</td><td><code>result.id</code> on an allow list of account numbers, plus verified <code>@pentagon.games</code> emails.</td></tr>
+  <tr><td>Share</td><td>After sign-in, show "Share Hexagon City" with <code>https://hexagon.city/?ref=&lt;code or u_username&gt;</code> (section 6).</td></tr>
+  <tr><td>Land purchase with Points</td><td>Through the land order service and <code>/user/aa/execute</code> action <code>land_buy</code>; never from the page.</td></tr>
+</table>
+
+</div>
+</body>
+</html>
