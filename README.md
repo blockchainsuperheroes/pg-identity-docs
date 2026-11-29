@@ -1,3 +1,5 @@
+> **Start here: [Connect to Pentagon](https://blockchainsuperheroes.github.io/pg-identity-docs/connect.html)** ([source](connect.html)): the one guide for sign-in, wallet connect, one-click sign-up, sharing/referrals and the mistakes already fixed. Send it to any team or agent building a Pentagon site.
+
 # Pentagon Identity API — Developer Documentation
 
 Public documentation for the Pentagon Identity API.
