@@ -77,6 +77,7 @@ repeat the problems below. Last updated 2026-11-29.</p>
 
 <!-- ================================================================== -->
 <h2 id="rules">1. The rules</h2>
+<p><strong>Every site in the stack moves to this flow</strong> (nftprof, 2026-12-06). A site with its own wallet button or wallet list replaces it with the pill.</p>
 <ol>
   <li><strong>One pill, one connect.</strong> The pill is the only sign-in and the only wallet connect on the page.
     No second "Connect wallet" button, no RainbowKit/wagmi modal of your own, no "paste your wallet address" box,
@@ -98,8 +99,8 @@ repeat the problems below. Last updated 2026-11-29.</p>
 <!-- ================================================================== -->
 <h2 id="setup">2. Setup</h2>
 <pre><code>&lt;div data-pc-connector&gt;&lt;/div&gt;
-&lt;script src="https://pentagon.games/connector/pc-connector-1.1.13.js"
-        integrity="sha384-JuW868RD1hEDfI/96101alKgtf5eJrB/EtyyL+q3geosR6FLohaKuuNewtG7jM4a"
+&lt;script src="https://pentagon.games/connector/pc-connector-1.1.17.js"
+        integrity="sha384-wHvRN9Y0yCEVT5YdF6o2sQxrGH0ZiiQy0Cg0/+P5qfToX6sC4qDRATn0fLQqVLU/"
         crossorigin="anonymous"
         data-client-id="YOUR_CLIENT_ID"
         data-mode="one-button"&gt;&lt;/script&gt;</code></pre>
@@ -197,6 +198,51 @@ refresh();</code></pre>
     <code>metamask_bind</code> is true) and PGAI wallet (<code>penai_address</code>), so you can show what they hold
     there without asking them to connect it.</li>
 </ul>
+
+<h3>Switching wallet, and what the list can't reach</h3>
+<ul>
+  <li><strong>One login button; the wallet choice is inside it.</strong> The menu lists PGAI first, then every wallet
+    installed in that browser. Someone without PGAI simply picks MetaMask or Rabby.</li>
+  <li><strong>Switch wallet</strong> (in the menu when 2 or more wallets are installed) connects a different wallet.
+    It does not sign the person out of Pentagon.</li>
+  <li><strong>Only wallets installed in that browser.</strong> There is no WalletConnect (QR to a phone wallet).
+    On a phone, the person opens your site inside MetaMask's or Rabby's own browser. A hardware wallet works through
+    MetaMask or Rabby. A browser with only PGAI installed can't reach another wallet until one is installed.</li>
+  <li><strong>PGAI never holds the person's older wallets.</strong> It can't import an outside seed or key (by design);
+    "switch" inside PGAI only moves between wallets PGAI itself created. It works on Pentagon Chain only, and signs
+    only plain messages and Pentagon Chain transactions (no <code>eth_signTypedData_v4</code>).</li>
+</ul>
+<h3>Signing with the person's own wallet (claims, holder proofs)</h3>
+<p>When a signature must come from one particular outside wallet (for example the wallet that holds original land):</p>
+<ol>
+  <li>Let the pill connect it. The person uses <strong>Switch wallet</strong>; your page adds no connect button of its own.</li>
+  <li>Sign with the same wallet the pill picked (below).</li>
+  <li>If that wallet is PGAI (<code>games.pentagon.ai</code>), don't ask it. Show "Use the wallet that holds your land:
+    open the menu and choose Switch wallet".</li>
+  <li>Check the account is the expected holder before asking. Treat error <code>4200</code> or "method not supported"
+    as "this wallet can't sign this", not as a general failure.</li>
+  <li>The signature goes to your own verifier. Never send it, or the holder's address, to the identity service.</li>
+</ol>
+<pre><code>// The wallet the pill connected (it remembers the choice under this key).
+function pillWallet() {
+  const rdns = localStorage.getItem('pc-connector-rdns');
+  return new Promise(resolve =&gt; {
+    let provider = null;
+    const on = e =&gt; { if (e.detail?.info?.rdns === rdns) provider = e.detail.provider; };
+    window.addEventListener('eip6963:announceProvider', on);
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+    setTimeout(() =&gt; {
+      window.removeEventListener('eip6963:announceProvider', on);
+      if (!provider &amp;&amp; rdns === 'injected') provider = window.ethereum || null;
+      resolve({ rdns, provider });
+    }, 300);
+  });
+}
+
+const { rdns, provider } = await pillWallet();
+if (!provider) showMessage('Connect your wallet with the Log in / Connect button first.');
+else if (rdns === 'games.pentagon.ai') showMessage('Use the wallet that holds your land: open the menu and choose Switch wallet.');
+else { /* eth_requestAccounts, switch chain, check holder, then sign */ }</code></pre>
 
 <!-- ================================================================== -->
 <h2 id="signup">4. One-click sign-up: email or Telegram, back to the same page</h2>
@@ -396,7 +442,8 @@ a PGAI wallet could be told "isn't linked" when the PGAI plugin had just signed 
   <tr><td>Client id</td><td><code>pg-clashfront</code> (also map.etherfantasy.com, cf.etherfantasy.com)</td></tr>
   <tr><td>Registered origins</td><td><code>https://hexagon.city</code>, <code>https://www.hexagon.city</code>, <code>https://map.etherfantasy.com</code></td></tr>
   <tr><td>First-party (can spend Points)</td><td>Yes, since 25 Nov (wallet) / 28 Nov (identity)</td></tr>
-  <tr><td>Pill</td><td>1.1.13, one-button, the snippet in section 2</td></tr>
+  <tr><td>Pill</td><td>1.1.17, one-button, the snippet in section 2</td></tr>
+  <tr><td>Land claim signature</td><td>Must come from the original land wallet, never PGAI: section 3, "Signing with the person's own wallet".</td></tr>
   <tr><td>Lock page wallet</td><td>No paste box, no second connect. On <code>onChange</code>, read <code>state().account</code> and show which original land it holds.</td></tr>
   <tr><td>Waitlist</td><td>Email field + Telegram button via <code>PGSignIn.emailStart</code> / <code>PGSignIn.telegram</code>; on <code>pg:auth</code> the server checks <code>result.verified</code> and shows "you are on the whitelist".</td></tr>
   <tr><td>Early-access check</td><td><code>result.id</code> on an allow list of account numbers, plus verified <code>@pentagon.games</code> emails.</td></tr>
