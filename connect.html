@@ -47,6 +47,7 @@
   <a href="#setup">Setup</a>
   <a href="#wallet">Wallet connect</a>
   <a href="#signup">One-click sign-up</a>
+  <a href="#telegram">Telegram: log in vs play</a>
   <a href="#welcome">Welcome messages</a>
   <a href="#referrals">Share &amp; referrals</a>
   <a href="#server">Your server</a>
@@ -94,6 +95,10 @@ repeat the problems below. Last updated 2026-11-29.</p>
     Never compare usernames, PNS names or emails: one person can log in with several of them
     (<code>nftprof</code> and <code>nftprof1</code> are the same account).</li>
   <li><strong>Never write or delete <code>pg_token</code>.</strong> Read it. Only the pill signs people out.</li>
+  <li><strong>Top-up follows where the game runs, not how the person logged in</strong> (nftprof, 2026-12-08). Inside a
+    Telegram Mini App: Telegram Stars. In a browser: card or crypto on <code>pentagon.games/topup</code>, even if they
+    logged in with Telegram. Both sign-ins carry the same "telegram" label on the server, so never use it to pick Stars.
+    See <a href="#telegram">4a</a>.</li>
 </ol>
 
 <!-- ================================================================== -->
@@ -311,6 +316,25 @@ PGSignIn.telegram({ clientId: 'YOUR_CLIENT_ID' });
   <li>Showing "you are verified for the whitelist" after the return: listen to <code>pg:auth</code>, send the token to
     your server, check <code>result.verified</code> there.</li>
 </ul>
+
+<h3 id="telegram">4a. "Log in with Telegram" is not "Play in Telegram"</h3>
+<p>Two different things share the word Telegram (nftprof, 2026-12-08). Keep them apart so nobody taps one looking for the other.</p>
+<table>
+  <tr><th></th><th>Log in with Telegram</th><th>Play in Telegram</th></tr>
+  <tr><td>What it is</td><td>A way to sign in on <em>your website</em>. Telegram opens for a moment to confirm it's them, then they are back on your page, signed in. Same idea as the email link.</td><td>The game itself, running <em>inside</em> Telegram as a @PentaPetsBot Mini App (<code>t.me/PentaPetsBot/&lt;app&gt;</code>).</td></tr>
+  <tr><td>Where it goes</td><td>The sign-in box (the pill's menu already has it).</td><td>Your game page, next to Play. Only for games that have a Mini App.</td></tr>
+  <tr><td>Sign-in</td><td>This <em>is</em> the sign-in.</td><td>None to ask for: Telegram signs them in (<code>initData</code>).</td></tr>
+  <tr><td>Top-up</td><td>Card or crypto on the web.</td><td>Telegram Stars.</td></tr>
+  <tr><td>Label</td><td><strong>Log in with Telegram</strong>, with the line "Telegram opens to confirm it's you, then you come back here."</td><td><strong>Play in Telegram</strong>. Never "log in".</td></tr>
+</table>
+<p>Layout for a game that also runs in Telegram:</p>
+<ul>
+  <li><strong>Sign-in box: always the same two options on every site</strong> — email (type it, get a link) and Log in with Telegram.
+    Never put "Play in Telegram" inside the sign-in box.</li>
+  <li><strong>Game page:</strong> "Play" (here, in the browser, which asks for sign-in) and "Play in Telegram" (opens the bot,
+    signed in automatically). On a phone the two can sit side by side; on a computer "Play in Telegram" can be a smaller link.</li>
+</ul>
+<p>The pill's button still reads "Continue with Telegram" until the next pill version renames it.</p>
 
 <!-- ================================================================== -->
 <h2 id="welcome">5. Welcome messages</h2>
