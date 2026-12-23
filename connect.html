@@ -104,8 +104,8 @@ repeat the problems below. Last updated 2026-11-29.</p>
 <!-- ================================================================== -->
 <h2 id="setup">2. Setup</h2>
 <pre><code>&lt;div data-pc-connector&gt;&lt;/div&gt;
-&lt;script src="https://pentagon.games/connector/pc-connector-1.1.17.js"
-        integrity="sha384-wHvRN9Y0yCEVT5YdF6o2sQxrGH0ZiiQy0Cg0/+P5qfToX6sC4qDRATn0fLQqVLU/"
+&lt;script src="https://pentagon.games/connector/pc-connector-1.1.21.js"
+        integrity="sha384-JXUtiMobemGh0GW0HFhJMdjb+Qcqces+W385t5NEmVuMWDWOcSJURZ8LpA29jzPH"
         crossorigin="anonymous"
         data-client-id="YOUR_CLIENT_ID"
         data-mode="one-button"&gt;&lt;/script&gt;</code></pre>
@@ -466,7 +466,7 @@ a PGAI wallet could be told "isn't linked" when the PGAI plugin had just signed 
   <tr><td>Client id</td><td><code>pg-clashfront</code> (also map.etherfantasy.com, cf.etherfantasy.com)</td></tr>
   <tr><td>Registered origins</td><td><code>https://hexagon.city</code>, <code>https://www.hexagon.city</code>, <code>https://map.etherfantasy.com</code></td></tr>
   <tr><td>First-party (can spend Points)</td><td>Yes, since 25 Nov (wallet) / 28 Nov (identity)</td></tr>
-  <tr><td>Pill</td><td>1.1.17, one-button, the snippet in section 2</td></tr>
+  <tr><td>Pill</td><td>1.1.21, one-button, the snippet in section 2</td></tr>
   <tr><td>Land claim signature</td><td>Must come from the original land wallet, never PGAI: section 3, "Signing with the person's own wallet".</td></tr>
   <tr><td>Lock page wallet</td><td>No paste box, no second connect. On <code>onChange</code>, read <code>state().account</code> and show which original land it holds.</td></tr>
   <tr><td>Waitlist</td><td>Email field + Telegram button via <code>PGSignIn.emailStart</code> / <code>PGSignIn.telegram</code>; on <code>pg:auth</code> the server checks <code>result.verified</code> and shows "you are on the whitelist".</td></tr>
